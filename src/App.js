@@ -5,7 +5,17 @@ import Footer from './components/Footer';
 import Home from './pages/Home';
 import OpenAccount from './pages/OpenAccount';
 import AccountSuccess from './pages/AccountSuccess';
+import InternetBanking from './pages/InternetBanking';
+import UserDashboard from './pages/UserDashboard';
+import MakeTransaction from './pages/MakeTransaction';
 import { Box, Container } from '@mui/material';
+
+
+function MakeTransactionWrapper() {
+  const location = require('react-router-dom').useLocation();
+  const accounts = location.state?.accounts || [];
+  return <MakeTransaction accounts={accounts} />;
+}
 
 export default function App() {
   return (
@@ -16,6 +26,9 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/open-account" element={<OpenAccount />} />
           <Route path="/account-success" element={<AccountSuccess />} />
+          <Route path="/internet-banking" element={<InternetBanking />} />
+          <Route path="/user-dashboard" element={<UserDashboard />} />
+          <Route path="/make-transaction" element={<MakeTransactionWrapper />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Container>

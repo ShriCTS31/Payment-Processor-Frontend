@@ -3,17 +3,13 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import {
   Box,
   Container,
-  Paper,
   Stack,
   Typography,
   Button,
-  Card,
-  CardContent,
-  Divider,
   Grid,
-  Icon,
 } from '@mui/material';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import InfoCard from '../components/InfoCard';
 
 export default function AccountSuccess() {
   const location = useLocation();
@@ -22,158 +18,37 @@ export default function AccountSuccess() {
 
   // Redirect to home if no data
   React.useEffect(() => {
-    if (!state || !state.accountResult) {
+    if (!state || (!state.accountResult && !state.successData)) {
       navigate('/');
     }
   }, [state, navigate]);
 
-  if (!state || !state.accountResult) {
+  if (!state || (!state.accountResult && !state.successData)) {
     return null;
   }
 
+  // Determine the type of success (account creation vs internet banking login)
+  const isAccountCreation = !!state.accountResult;
+  const isInternetBanking = !!state.successData;
+
   const { customerResult, accountResult, form } = state;
+  const { successData } = state;
 
-  return (
-    <Container maxWidth="sm">
-      <Box sx={{ py: { xs: 2, md: 4 } }}>
-        {/* Success Icon */}
-        <Box sx={{ textAlign: 'center', mb: 3 }}>
-          <CheckCircleIcon sx={{ fontSize: 80, color: 'success.main' }} />
-          <Typography variant="h4" sx={{ fontWeight: 800, mt: 2, mb: 1 }}>
-            Account Created Successfully!
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            Your account is now active and ready to use.
-          </Typography>
-        </Box>
+  const getTitle = () => {
+    if (isAccountCreation) return 'Account Created Successfully!';
+    if (isInternetBanking) return 'Internet Banking Credential Created Successfully!';
+    return 'Operation Successful!';
+  };
 
-        {/* Account Details Cards */}
-        <Stack spacing={2}>
-          {/* Customer Information Card */}
-          <Card elevation={1} sx={{ borderRadius: 2 }}>
-            <CardContent>
-              <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 2, color: 'primary.main' }}>
-                Customer Information
-              </Typography>
-              <Stack spacing={1.5}>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', pb: 1, borderBottom: '1px solid', borderColor: 'divider' }}>
-                  <Typography variant="body2" color="text.secondary">
-                    Name:
-                  </Typography>
-                  <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                    {form?.firstName} {form?.lastName}
-                  </Typography>
-                </Box>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', pb: 1, borderBottom: '1px solid', borderColor: 'divider' }}>
-                  <Typography variant="body2" color="text.secondary">
-                    Customer ID:
-                  </Typography>
-                  <Typography variant="body2" sx={{ fontWeight: 600, wordBreak: 'break-all' }}>
-                    {customerResult}
-                  </Typography>
-                </Box>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', pb: 1, borderBottom: '1px solid', borderColor: 'divider' }}>
-                  <Typography variant="body2" color="text.secondary">
-                    City:
-                  </Typography>
-                  <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                    {form?.city}
-                  </Typography>
-                </Box>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', pb: 1 }}>
-                  <Typography variant="body2" color="text.secondary">
-                    Phone:
-                  </Typography>
-                  <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                    {form?.phoneNumber}
-                  </Typography>
-                </Box>
-              </Stack>
-            </CardContent>
-          </Card>
+  const getSubtitle = () => {
+    if (isAccountCreation) return 'Your account is now active and ready to use.';
+    if (isInternetBanking) return 'Your internet banking credentials have been verified.';
+    return '';
+  };
 
-          {/* Account Details Card */}
-          <Card elevation={1} sx={{ borderRadius: 2 }}>
-            <CardContent>
-              <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 2, color: 'primary.main' }}>
-                Account Details
-              </Typography>
-              <Stack spacing={1.5}>
-                {Object.entries(accountResult || {}).map(([key, value]) => (
-                  <Box key={key} sx={{ display: 'flex', justifyContent: 'space-between', pb: 1, borderBottom: '1px solid', borderColor: 'divider' }}>
-                    <Typography variant="body2" color="text.secondary" sx={{ textTransform: 'capitalize' }}>
-                      {key.replace(/([A-Z])/g, ' $1').trim()}:
-                    </Typography>
-                    <Typography
-                      variant="body2"
-                      sx={{
-                        fontWeight: 600,
-                        wordBreak: 'break-all',
-                        textAlign: 'right',
-                        maxWidth: '50%',
-                      }}
-                    >
-                      {typeof value === 'object' ? JSON.stringify(value) : String(value)}
-                    </Typography>
-                  </Box>
-                ))}
-              </Stack>
-            </CardContent>
-          </Card>
-
-          {/* Form Data Card */}
-          <Card elevation={1} sx={{ borderRadius: 2 }}>
-            <CardContent>
-              <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 2, color: 'primary.main' }}>
-                Registration Details
-              </Typography>
-              <Stack spacing={1.5}>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', pb: 1, borderBottom: '1px solid', borderColor: 'divider' }}>
-                  <Typography variant="body2" color="text.secondary">
-                    Address:
-                  </Typography>
-                  <Typography variant="body2" sx={{ fontWeight: 600, textAlign: 'right', maxWidth: '50%' }}>
-                    {form?.address}
-                  </Typography>
-                </Box>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', pb: 1, borderBottom: '1px solid', borderColor: 'divider' }}>
-                  <Typography variant="body2" color="text.secondary">
-                    City:
-                  </Typography>
-                  <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                    {form?.city}
-                  </Typography>
-                </Box>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', pb: 1, borderBottom: '1px solid', borderColor: 'divider' }}>
-                  <Typography variant="body2" color="text.secondary">
-                    Date of Birth:
-                  </Typography>
-                  <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                    {form?.dob}
-                  </Typography>
-                </Box>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', pb: 1, borderBottom: '1px solid', borderColor: 'divider' }}>
-                  <Typography variant="body2" color="text.secondary">
-                    Account Type:
-                  </Typography>
-                  <Typography variant="body2" sx={{ fontWeight: 600, textTransform: 'capitalize' }}>
-                    {form?.accountType}
-                  </Typography>
-                </Box>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <Typography variant="body2" color="text.secondary">
-                    Initial Balance:
-                  </Typography>
-                  <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                    ${form?.accountBalance}
-                  </Typography>
-                </Box>
-              </Stack>
-            </CardContent>
-          </Card>
-        </Stack>
-
-        {/* Action Buttons */}
+  const getActionButtons = () => {
+    if (isAccountCreation) {
+      return (
         <Grid container spacing={2} sx={{ mt: 3 }}>
           <Grid item xs={12} sm={6}>
             <Button
@@ -196,6 +71,112 @@ export default function AccountSuccess() {
             </Button>
           </Grid>
         </Grid>
+      );
+    }
+
+    if (isInternetBanking) {
+      return (
+        <Stack spacing={1.5} sx={{ mt: 3 }}>
+          <Button
+            variant="contained"
+            fullWidth
+            onClick={() => navigate('/')}
+            sx={{ py: 1.5 }}
+          >
+            Back to Home
+          </Button>
+          <Button
+            variant="outlined"
+            fullWidth
+            onClick={() => {
+              // Reset form and go back to internet banking
+              navigate('/internet-banking', { state: null });
+            }}
+            sx={{ py: 1.5 }}
+          >
+            Log In Again
+          </Button>
+        </Stack>
+      );
+    }
+  };
+
+  return (
+    <Container maxWidth="sm">
+      <Box sx={{ py: { xs: 2, md: 4 } }}>
+        {/* Success Icon */}
+        <Box sx={{ textAlign: 'center', mb: 3 }}>
+          <CheckCircleIcon sx={{ fontSize: 80, color: 'success.main' }} />
+          <Typography variant="h4" sx={{ fontWeight: 800, mt: 2, mb: 1 }}>
+            {getTitle()}
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            {getSubtitle()}
+          </Typography>
+        </Box>
+
+        {/* Account Creation Success */}
+        {isAccountCreation && (
+          <Stack spacing={2}>
+            {/* Customer Information Card */}
+            <InfoCard
+              title="Customer Information"
+              data={{
+                Name: `${form?.firstName} ${form?.lastName}`,
+                'Customer ID': customerResult,
+                City: form?.city,
+                Phone: form?.phoneNumber,
+              }}
+              formatKey={(key) => key}
+            />
+
+            {/* Account Details Card */}
+            <InfoCard
+              title="Account Details"
+              data={accountResult || {}}
+            />
+
+            {/* Form Data Card */}
+            <InfoCard
+              title="Registration Details"
+              data={{
+                Address: form?.address,
+                City: form?.city,
+                'Date of Birth': form?.dob,
+                'Account Type': form?.accountType,
+                'Initial Balance': `$${form?.accountBalance}`,
+              }}
+              formatKey={(key) => key}
+            />
+          </Stack>
+        )}
+
+        {/* Internet Banking Success */}
+        {isInternetBanking && (
+          <Stack spacing={2}>
+            {/* Login Credentials Card */}
+            <InfoCard
+              title="Login Credentials"
+              data={{
+                'Customer ID': successData?.customerId,
+                Username: successData?.username,
+                Role: successData?.role,
+              }}
+              formatKey={(key) => key}
+            />
+
+            {/* Server Response Card */}
+            {successData?.result && (
+              <InfoCard
+                title="Server Response"
+                data={successData.result}
+              />
+            )}
+          </Stack>
+        )}
+
+        {/* Action Buttons */}
+        {getActionButtons()}
       </Box>
     </Container>
   );

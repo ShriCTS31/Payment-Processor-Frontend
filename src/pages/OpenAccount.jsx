@@ -97,12 +97,49 @@ export default function OpenAccount() {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
 
-      const result = await response.json();
+      // Safely handle possibly-empty/non-JSON responses from customer-service
+      const text = await response.text();
+      const contentType = response.headers.get('content-type') || '';
+      let result = null;
+      if (text) {
+        if (contentType.includes('application/json')) {
+          try {
+            result = JSON.parse(text);
+          } catch (err) {
+            console.warn('Failed to parse JSON response from customer-service', err);
+            result = text;
+          }
+        } else {
+          try {
+            result = JSON.parse(text);
+          } catch {
+            result = text;
+          }
+        }
+      } else {
+        result = null; // empty body but 200 OK
+      }
+
       console.log('Form submitted:', formattedData);
       console.log('Customer-service response:', result);
 
-      // Extract customer id (try common keys)
-      const customerId = result;
+      // Extract customer id robustly from possible response formats
+      let customerId = null;
+      if (result == null) {
+        // check location header for created resource id
+        const locationHeader = response.headers.get('location') || response.headers.get('Location');
+        if (locationHeader) {
+          const parts = locationHeader.split('/').filter(Boolean);
+          customerId = parts[parts.length - 1] || null;
+        }
+      }
+      if (!customerId) {
+        if (typeof result === 'object' && result !== null) {
+          customerId = result.customerId ?? result.id ?? result;
+        } else {
+          customerId = result;
+        }
+      }
       if (!customerId) {
         throw new Error('Customer id not returned from customer-service');
       }
@@ -123,7 +160,28 @@ export default function OpenAccount() {
         throw new Error(`Account creation failed: ${accountResp.status}`);
       }
 
-      const accountResult = await accountResp.json();
+      // Safely parse account service response
+      const accountText = await accountResp.text();
+      const accountContentType = accountResp.headers.get('content-type') || '';
+      let accountResult = null;
+      if (accountText) {
+        if (accountContentType.includes('application/json')) {
+          try {
+            accountResult = JSON.parse(accountText);
+          } catch (err) {
+            console.warn('Failed to parse JSON response from account-service', err);
+            accountResult = accountText;
+          }
+        } else {
+          try {
+            accountResult = JSON.parse(accountText);
+          } catch {
+            accountResult = accountText;
+          }
+        }
+      } else {
+        accountResult = null; // empty body but 200 OK
+      }
 
       // Navigate to success page with all data
       navigate('/account-success', {
