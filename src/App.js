@@ -1,25 +1,25 @@
-import logo from './logo.svg';
-import './App.css';
+import * as React from 'react';
+import { Routes, Route, Navigate } from 'react-router-dom';
+import TopNav from './components/TopNav';
+import Footer from './components/Footer';
+import Home from './pages/Home';
+import OpenAccount from './pages/OpenAccount';
+import AccountSuccess from './pages/AccountSuccess';
+import { Box, Container } from '@mui/material';
 
-function App() {
+export default function App() {
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
+    <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      <TopNav />
+      <Container maxWidth="lg" component="main" sx={{ flex: 1, py: { xs: 2, md: 4 } }}>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/open-account" element={<OpenAccount />} />
+          <Route path="/account-success" element={<AccountSuccess />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Container>
+      <Footer />
+    </Box>
   );
 }
-
-export default App;
