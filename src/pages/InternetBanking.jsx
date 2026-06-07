@@ -70,7 +70,7 @@ export default function InternetBanking() {
 
       // Send request to backend
       const response = await fetch(
-        `http://localhost:8070/UsersOnboarding/users?${queryParams.toString()}`,
+        `http://localhost:8090/UsersOnboarding/users?${queryParams.toString()}`,
         {
           method: 'POST',
           headers: {

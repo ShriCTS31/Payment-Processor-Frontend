@@ -207,7 +207,7 @@ export default function MakeTransaction({ accounts = [] }) {
                   flex: 1,
                 }}
               >
-                Cancel
+                Back
               </Button>
             </Box>
           </Stack>

@@ -31,7 +31,7 @@ export default function LoginCard() {
         role: 'USER',
       });
 
-      const authResponse = await fetch(`http://localhost:8070/auth/login?${queryParams.toString()}`, {
+      const authResponse = await fetch(`http://localhost:8090/auth/login?${queryParams.toString()}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
       });
